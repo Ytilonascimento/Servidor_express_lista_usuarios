@@ -4,18 +4,28 @@ const PORT = 8081;
 
 const fs = require("fs");
 
-app.get("/usuarios", (req,res) =>{
+app.get("/eventos", (req,res) =>{
     try {
-        const data = fs.readFileSync("./usuarios.json","utf8");
-        let usuarios = JSON.parse(data);
+        const data = fs.readFileSync("./eventos.json","utf8");
+        let eventos = JSON.parse(data);
 
-        res.status(200).json(usuarios);
+        const {maiorData , menorData} = req.query;
+        
+        if (maiorData){
+            eventos = eventos.filter(evento => evento.data >= maiorData);
+        }
+
+        if (menorData){
+            eventos = eventos.filter(evento => evento.data <= menorData);
+        }
+
+        res.status(200).json(eventos);
 
 
 
     } catch (error) {
         console.error("Erro ao ler o arquivo json:",error);
-        res.status(500).json({erro:"Erro interno no servidor ao processar os usuarios!"});
+        res.status(500).json({erro:"Erro interno no servidor ao processar os eventos!"});
     }
 });
 
